@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 848409ee8ba454f42a5ddff137688a27, type: 3}
-  m_Name: ReferenceImageLibrary
+  m_Name: test
   m_EditorClassIdentifier: Unity.XR.ARSubsystems::UnityEngine.XR.ARSubsystems.XRReferenceImageLibrary
   m_GuidLow: 5747500669307003469
   m_GuidHigh: 6573396116123633545
@@ -21,9 +21,9 @@ MonoBehaviour:
       m_GuidLow: 5626623488123288033
       m_GuidHigh: 88565233408366220
     m_SerializedTextureGuid:
-      m_GuidLow: 0
-      m_GuidHigh: 0
-    m_Size: {x: 0, y: 0}
-    m_SpecifySize: 0
-    m_Name: 
+      m_GuidLow: 15624279689353497007
+      m_GuidHigh: 7912154201681502939
+    m_Size: {x: 0.49485597, y: 0.5}
+    m_SpecifySize: 1
+    m_Name: test
     m_Texture: {fileID: 0}
