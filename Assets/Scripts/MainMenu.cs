@@ -1,9 +1,11 @@
 using TMPro;
 using UnityEngine;
 using Firebase.Auth;
-using Firebase.Database;
 using Firebase.Extensions;
+using Firebase.Database;
 using UnityEngine.SceneManagement;
+using System;
+using Firebase;
 
 
 public class MainMenu : MonoBehaviour
@@ -40,5 +42,27 @@ public class MainMenu : MonoBehaviour
     public void openCamera()
     {
         SceneManager.LoadScene("SampleScene");
+    }
+
+    // quick small script for audios 
+    public AudioSource PopSound;
+    public void PlayPop()
+    {
+        PopSound.Play();
+        PopSound.time = .05f;
+    }
+
+    public AudioSource Meow;
+    public void PlayMeow()
+    {
+        Meow.Play();
+        Meow.time = .1f;
+    }
+
+    public void SignOut()
+    {
+        FirebaseAuth.DefaultInstance.SignOut();
+        SceneManager.LoadScene("LogInSignUp");
+        Debug.Log("User signed out");
     }
 }

@@ -31,17 +31,21 @@ public class MyAuthScript : MonoBehaviour
         {
             Debug.Log($"Current user is: {FirebaseAuth.DefaultInstance.CurrentUser.Email}");
 
-            // if alr logged in, switch to game scene
-            SceneManager.LoadScene("MainMenu");
-
-            // if already logged in, stop
-            continue;
+            // switch scenes when needed
+            if (SceneManager.GetActiveScene().name != "MainMenu")
+            {
+                SceneManager.LoadScene("MainMenu");
+            }
         }
         else
         {
             Debug.Log("User is not logged in");
-            SceneManager.LoadScene("LogInSignUp");
         }
+    }
+
+    private void OnDestroy()
+    {
+        FirebaseAuth.DefaultInstance.StateChanged -= AuthStateChangedHandler;
     }
 
     public void clearError()
@@ -227,14 +231,6 @@ public class MyAuthScript : MonoBehaviour
                         });
                 }
             });
-    }
-
-    public void SignOut()
-    {
-        FirebaseAuth.DefaultInstance.SignOut();
-        SceneManager.LoadScene("LogInSignUp");
-        Debug.Log("User signed out");
-        errorMessage.text = "User signed out";
     }
 
 
