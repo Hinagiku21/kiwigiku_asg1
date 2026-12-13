@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 
-
 public class ImageTracker : MonoBehaviour
 {
     [SerializeField]
@@ -12,34 +11,68 @@ public class ImageTracker : MonoBehaviour
     [SerializeField]
     private GameObject[] placeablePrefabs;
 
-    private Dictionary<string, GameObject> spawnedPrefabs = new Dictionary<string, GameObject>();
+    [SerializeField]
+    private string[] locationNames = new string[]
+    {
+        "Location 1", "Location 2", "Location 3", "Location 4", "Location 5"
+    };
 
-    private Dictionary<GameObject, GameObject> spawnedObjects = new Dictionary<GameObject, GameObject>();
-
-    private string[] someArray = new string[]{"Image1", "Image2", "Image3"};
+    private readonly Dictionary<string, GameObject> spawnedPrefabs = new Dictionary<string, GameObject>();
+    private readonly Dictionary<GameObject, GameObject> spawnedObjects = new Dictionary<GameObject, GameObject>();
+    private readonly HashSet<string> discoveredLocations = new HashSet<string>();
+    private readonly Dictionary<string, bool> sessionFirstScanStatus = new Dictionary<string, bool>();
 
     private void Start()
     {
         if (trackedImageManager != null)
         {
-            trackedImageManager.trackablesChanged.AddListener(OnImageChanged);
             SetupPrefabs();
+            trackedImageManager.trackablesChanged.AddListener(OnImageChanged);
         }
     }
 
-    void SetupPrefabs()
+    private void OnDestroy()
     {
-        foreach (GameObject prefab in placeablePrefabs)
+        if (trackedImageManager != null)
         {
+            trackedImageManager.trackablesChanged.RemoveListener(OnImageChanged);
+        }
+    }
+
+    private void SetupPrefabs()
+    {
+        if (placeablePrefabs == null || placeablePrefabs.Length == 0)
+        {
+            return;
+        }
+
+        for (int i = 0; i < locationNames.Length; i++)
+        {
+            string key = locationNames[i];
+            if (string.IsNullOrEmpty(key) || spawnedPrefabs.ContainsKey(key))
+            {
+                continue;
+            }
+
+            GameObject prefab = (i < placeablePrefabs.Length && placeablePrefabs[i] != null)
+                ? placeablePrefabs[i]
+                : placeablePrefabs[0];
+
+            if (prefab == null)
+            {
+                continue;
+            }
+
             GameObject newPrefab = Instantiate(prefab);
-            newPrefab.name = prefab.name;
+            newPrefab.name = $"{prefab.name}_{key}";
             newPrefab.SetActive(false);
-            spawnedPrefabs.Add(prefab.name, newPrefab);
+
+            spawnedPrefabs.Add(key, newPrefab);
             spawnedObjects.Add(newPrefab, prefab);
         }
     }
 
-    void OnImageChanged(ARTrackablesChangedEventArgs<ARTrackedImage> eventArgs)
+    private void OnImageChanged(ARTrackablesChangedEventArgs<ARTrackedImage> eventArgs)
     {
         foreach (ARTrackedImage trackedImage in eventArgs.added)
         {
@@ -53,33 +86,75 @@ public class ImageTracker : MonoBehaviour
 
         foreach (KeyValuePair<TrackableId, ARTrackedImage> lostObj in eventArgs.removed)
         {
-            UpdateImage(lostObj.Value);
+            if (lostObj.Value != null)
+            {
+                DisableImage(lostObj.Value);
+            }
         }
     }
 
-    void UpdateImage(ARTrackedImage trackedImage)
+    private void DisableImage(ARTrackedImage trackedImage)
     {
-        if(trackedImage != null)
+        string imageName = trackedImage.referenceImage.name;
+        if (!string.IsNullOrEmpty(imageName))
         {
-            if (trackedImage.trackingState == TrackingState.Limited || trackedImage.trackingState == TrackingState.None)
+            sessionFirstScanStatus.Remove(imageName);
+            if (spawnedPrefabs.TryGetValue(imageName, out GameObject instance))
             {
-                //Disable the associated content
-                spawnedPrefabs[trackedImage.referenceImage.name].transform.SetParent(null);
-                spawnedPrefabs[trackedImage.referenceImage.name].SetActive(false);
+                instance.transform.SetParent(null);
+                instance.SetActive(false);
             }
-            else if (trackedImage.trackingState == TrackingState.Tracking)
-            {
-                Debug.Log(trackedImage.gameObject.name + " is being tracked.");
-                //Enable the associated content
-                if(spawnedPrefabs[trackedImage.referenceImage.name].transform.parent != trackedImage.transform)
-                {
-                    Debug.Log("Enabling associated content: " + spawnedPrefabs[trackedImage.referenceImage.name].name);
-                    spawnedPrefabs[trackedImage.referenceImage.name].transform.SetParent(trackedImage.transform);
-                    spawnedPrefabs[trackedImage.referenceImage.name].transform.localPosition = spawnedObjects[spawnedPrefabs[trackedImage.referenceImage.name]].transform.localPosition;
-                    spawnedPrefabs[trackedImage.referenceImage.name].transform.localRotation = spawnedObjects[spawnedPrefabs[trackedImage.referenceImage.name]].transform.localRotation;
+        }
+    }
 
-                    spawnedPrefabs[trackedImage.referenceImage.name].SetActive(true);
+    private void UpdateImage(ARTrackedImage trackedImage)
+    {
+        if (trackedImage == null)
+        {
+            return;
+        }
+
+        string imageName = trackedImage.referenceImage.name;
+        if (string.IsNullOrEmpty(imageName) || !spawnedPrefabs.TryGetValue(imageName, out GameObject instance))
+        {
+            return;
+        }
+
+        if (trackedImage.trackingState == TrackingState.Limited || trackedImage.trackingState == TrackingState.None)
+        {
+            sessionFirstScanStatus.Remove(imageName);
+            instance.transform.SetParent(null);
+            instance.SetActive(false);
+        }
+        else if (trackedImage.trackingState == TrackingState.Tracking)
+        {
+            if (instance.transform.parent != trackedImage.transform)
+            {
+                instance.transform.SetParent(trackedImage.transform);
+
+                if (spawnedObjects.TryGetValue(instance, out GameObject sourcePrefab))
+                {
+                    instance.transform.localPosition = sourcePrefab.transform.localPosition;
+                    instance.transform.localRotation = sourcePrefab.transform.localRotation;
                 }
+            }
+
+            if (!sessionFirstScanStatus.TryGetValue(imageName, out bool isNewForCurrentScan))
+            {
+                bool isFirstTimeEver = discoveredLocations.Add(imageName);
+                isNewForCurrentScan = isFirstTimeEver;
+                sessionFirstScanStatus[imageName] = isNewForCurrentScan;
+            }
+
+            LookAtCatChatTrigger trigger = instance.GetComponentInChildren<LookAtCatChatTrigger>(true);
+            if (trigger != null)
+            {
+                trigger.SetLocationProgress(discoveredLocations.Count, locationNames.Length, isNewForCurrentScan);
+            }
+
+            if (!instance.activeSelf)
+            {
+                instance.SetActive(true);
             }
         }
     }

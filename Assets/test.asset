@@ -18,12 +18,52 @@ MonoBehaviour:
     m_Storage: []
   m_Images:
   - m_SerializedGuid:
-      m_GuidLow: 5626623488123288033
-      m_GuidHigh: 88565233408366220
+      m_GuidLow: 4731990027622740561
+      m_GuidHigh: 10275334679597081224
     m_SerializedTextureGuid:
-      m_GuidLow: 15624279689353497007
-      m_GuidHigh: 7912154201681502939
-    m_Size: {x: 0.49485597, y: 0.5}
-    m_SpecifySize: 1
-    m_Name: test
+      m_GuidLow: 18384912346916629083
+      m_GuidHigh: 13298330433946829320
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Location 1
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5526973792747277956
+      m_GuidHigh: 2274320701966645675
+    m_SerializedTextureGuid:
+      m_GuidLow: 18173401459267960917
+      m_GuidHigh: 16852179915804313802
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Location 2
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5321518876219862049
+      m_GuidHigh: 5169383835019969979
+    m_SerializedTextureGuid:
+      m_GuidLow: 901943218855039372
+      m_GuidHigh: 3606741460614970186
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Location 3
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 4761675926252820318
+      m_GuidHigh: 3167195060140856757
+    m_SerializedTextureGuid:
+      m_GuidLow: 18128210695540571388
+      m_GuidHigh: 7031346176354608312
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Location 4
+    m_Texture: {fileID: 0}
+  - m_SerializedGuid:
+      m_GuidLow: 5194599264636436608
+      m_GuidHigh: 9015787908255546813
+    m_SerializedTextureGuid:
+      m_GuidLow: 11345957028168741829
+      m_GuidHigh: 1633307930107366600
+    m_Size: {x: 0, y: 0}
+    m_SpecifySize: 0
+    m_Name: Location 5
     m_Texture: {fileID: 0}
