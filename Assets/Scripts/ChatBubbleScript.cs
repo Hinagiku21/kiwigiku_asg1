@@ -1,8 +1,8 @@
 using TMPro;
+using UnityEngine;
 using Firebase.Auth;
 using Firebase.Database;
 using Firebase.Extensions;
-using UnityEngine;
 
 [RequireComponent(typeof(Collider))]
 public class LookAtCatChatTrigger : MonoBehaviour
@@ -24,25 +24,13 @@ public class LookAtCatChatTrigger : MonoBehaviour
     [SerializeField] private int locationsToGrowUp = 3;
 
     private bool isLookingAtCat;
-    private bool latestLocationWasNew = true;
 
-    private void Awake()
-    {
-        EnsureTextReferences();
-        ApplyGrowthState(locationsFound >= locationsToGrowUp);
-        LoadCatName();
-
-        if (chatBubblePanel != null)
-        {
-            chatBubblePanel.SetActive(false);
-        }
-    }
-
-    private void LoadCatName()
+    private void Start()
     {
         FirebaseUser currentUser = FirebaseAuth.DefaultInstance.CurrentUser;
         if (currentUser == null)
         {
+            Debug.LogWarning("Cannot load cat name: no user is signed in.", this);
             return;
         }
 
@@ -55,12 +43,24 @@ public class LookAtCatChatTrigger : MonoBehaviour
             {
                 if (task.IsFaulted || task.IsCanceled || !task.Result.Exists || task.Result.Value == null)
                 {
-                    Debug.LogWarning("Could not load the cat name from the player database.", this);
+                    Debug.LogWarning("Could not load the cat name from the player's Firebase record.", this);
                     return;
                 }
 
                 catName = task.Result.Value.ToString();
+                RefreshBubbleText(true);
             });
+    }
+
+    private void Awake()
+    {
+        EnsureTextReferences();
+        ApplyGrowthState(locationsFound >= locationsToGrowUp);
+
+        if (chatBubblePanel != null)
+        {
+            chatBubblePanel.SetActive(false);
+        }
     }
 
     private void OnEnable()
@@ -133,9 +133,10 @@ public class LookAtCatChatTrigger : MonoBehaviour
     {
         locationsFound = Mathf.Clamp(foundCount, 0, totalCount);
         totalLocations = Mathf.Max(1, totalCount);
-        latestLocationWasNew = isNewLocation;
 
         ApplyGrowthState(locationsFound >= locationsToGrowUp);
+        EnsureTextReferences();
+        RefreshBubbleText(isNewLocation);
     }
 
     private void Update()
@@ -179,7 +180,7 @@ public class LookAtCatChatTrigger : MonoBehaviour
         if (visible)
         {
             EnsureTextReferences();
-            RefreshBubbleText(latestLocationWasNew);
+            RefreshBubbleText(true);
         }
     }
 

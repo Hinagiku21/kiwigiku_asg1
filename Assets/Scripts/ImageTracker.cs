@@ -15,9 +15,6 @@ public class ImageTracker : MonoBehaviour
     private GameObject[] placeablePrefabs;
 
     [SerializeField]
-    private CompletionChecker completionChecker;
-
-    [SerializeField]
     private string[] locationNames = new string[]
     {
         "Location 1", "Location 2", "Location 3", "Location 4", "Location 5"
@@ -29,11 +26,6 @@ public class ImageTracker : MonoBehaviour
 
     private void Start()
     {
-        if (completionChecker == null)
-        {
-            completionChecker = GetComponent<CompletionChecker>();
-        }
-
         if (trackedImageManager != null)
         {
             SetupPrefabs();
@@ -226,11 +218,6 @@ public class ImageTracker : MonoBehaviour
 
     private void PushProgressToTrigger(GameObject instance, int foundCount, bool isNewLocation)
     {
-        if (completionChecker != null)
-        {
-            completionChecker.CheckLocations(foundCount);
-        }
-
         if (instance == null)
         {
             return;
