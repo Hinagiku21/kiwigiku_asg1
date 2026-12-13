@@ -33,10 +33,14 @@ public class MyAuthScript : MonoBehaviour
 
             // if alr logged in, switch to game scene
             SceneManager.LoadScene("MainMenu");
+
+            // if already logged in, stop
+            continue;
         }
         else
         {
             Debug.Log("User is not logged in");
+            SceneManager.LoadScene("LogInSignUp");
         }
     }
 
@@ -173,7 +177,7 @@ public class MyAuthScript : MonoBehaviour
         {
             if (errorMessage.text == "Invalid email address.")
             {
-                errorMessage.text = "Invalid email/password. Please try again.";
+                errorMessage.text = "Invalid email/password.";
             }
             return;
         }
@@ -187,7 +191,7 @@ public class MyAuthScript : MonoBehaviour
                 {
                     // Handle the error
                     Debug.Log(task.Exception);
-                    errorMessage.text = "Invalid email/password. Please try again.";
+                    errorMessage.text = "Invalid email/password.";
                 }
 
                 else if (task.IsCanceled)
@@ -217,7 +221,7 @@ public class MyAuthScript : MonoBehaviour
                                 var player = JsonUtility.FromJson<Player>(json);
                                 if (player != null)
                                 {
-                                    Debug.Log($"Player name is: {player.user}");
+                                    Debug.Log($"Player name is: {player.user}, Cat name is: {player.cat}, Locations found: {player.locations}/5");
                                 }
                             }
                         });
