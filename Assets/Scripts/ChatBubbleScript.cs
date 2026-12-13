@@ -21,8 +21,6 @@ public class LookAtCatChatTrigger : MonoBehaviour
     [SerializeField] private int locationsToGrowUp = 3;
 
     private bool isLookingAtCat;
-    private bool hasLocationProgress;
-    private bool lastLocationWasNew = true;
 
     private void Awake()
     {
@@ -100,16 +98,15 @@ public class LookAtCatChatTrigger : MonoBehaviour
         }
     }
 
-    public void SetLocationProgress(int foundCount, int totalCount, bool isNewLocation)
+    // Call this from your Firebase callback/manager whenever locationsFound updates
+    public void SetLocationProgress(int foundCount, int totalCount, bool isNewLocation = true)
     {
         locationsFound = Mathf.Clamp(foundCount, 0, totalCount);
         totalLocations = Mathf.Max(1, totalCount);
-        lastLocationWasNew = isNewLocation;
-        hasLocationProgress = true;
 
         ApplyGrowthState(locationsFound >= locationsToGrowUp);
         EnsureTextReferences();
-        RefreshBubbleText();
+        RefreshBubbleText(isNewLocation);
     }
 
     private void Update()
@@ -153,16 +150,14 @@ public class LookAtCatChatTrigger : MonoBehaviour
         if (visible)
         {
             EnsureTextReferences();
-            RefreshBubbleText();
+            RefreshBubbleText(true);
         }
     }
 
-    private void RefreshBubbleText()
+    private void RefreshBubbleText(bool isNewLocation)
     {
         int remaining = Mathf.Max(0, totalLocations - locationsFound);
-        string header = hasLocationProgress
-            ? (lastLocationWasNew ? "New location found!" : "Location already visited!")
-            : "New location found!";
+        string header = isNewLocation ? "New location found!" : "Location already visited!";
 
         string body;
         if (remaining == 0)

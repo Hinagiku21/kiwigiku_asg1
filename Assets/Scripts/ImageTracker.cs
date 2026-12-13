@@ -19,8 +19,6 @@ public class ImageTracker : MonoBehaviour
 
     private readonly Dictionary<string, GameObject> spawnedPrefabs = new Dictionary<string, GameObject>();
     private readonly Dictionary<GameObject, GameObject> spawnedObjects = new Dictionary<GameObject, GameObject>();
-    private readonly HashSet<string> discoveredLocations = new HashSet<string>();
-    private readonly Dictionary<string, bool> sessionFirstScanStatus = new Dictionary<string, bool>();
 
     private void Start()
     {
@@ -96,14 +94,10 @@ public class ImageTracker : MonoBehaviour
     private void DisableImage(ARTrackedImage trackedImage)
     {
         string imageName = trackedImage.referenceImage.name;
-        if (!string.IsNullOrEmpty(imageName))
+        if (!string.IsNullOrEmpty(imageName) && spawnedPrefabs.TryGetValue(imageName, out GameObject instance))
         {
-            sessionFirstScanStatus.Remove(imageName);
-            if (spawnedPrefabs.TryGetValue(imageName, out GameObject instance))
-            {
-                instance.transform.SetParent(null);
-                instance.SetActive(false);
-            }
+            instance.transform.SetParent(null);
+            instance.SetActive(false);
         }
     }
 
@@ -122,7 +116,6 @@ public class ImageTracker : MonoBehaviour
 
         if (trackedImage.trackingState == TrackingState.Limited || trackedImage.trackingState == TrackingState.None)
         {
-            sessionFirstScanStatus.Remove(imageName);
             instance.transform.SetParent(null);
             instance.SetActive(false);
         }
@@ -137,19 +130,6 @@ public class ImageTracker : MonoBehaviour
                     instance.transform.localPosition = sourcePrefab.transform.localPosition;
                     instance.transform.localRotation = sourcePrefab.transform.localRotation;
                 }
-            }
-
-            if (!sessionFirstScanStatus.TryGetValue(imageName, out bool isNewForCurrentScan))
-            {
-                bool isFirstTimeEver = discoveredLocations.Add(imageName);
-                isNewForCurrentScan = isFirstTimeEver;
-                sessionFirstScanStatus[imageName] = isNewForCurrentScan;
-            }
-
-            LookAtCatChatTrigger trigger = instance.GetComponentInChildren<LookAtCatChatTrigger>(true);
-            if (trigger != null)
-            {
-                trigger.SetLocationProgress(discoveredLocations.Count, locationNames.Length, isNewForCurrentScan);
             }
 
             if (!instance.activeSelf)
