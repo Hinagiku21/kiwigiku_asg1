@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "kiwigiku_asg1.slnx"
+    "dotnet.defaultSolution": "ITD_ASG1.slnx"
 }
