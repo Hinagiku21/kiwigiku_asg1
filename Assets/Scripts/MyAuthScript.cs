@@ -9,9 +9,15 @@ using Firebase;
 
 public class MyAuthScript : MonoBehaviour
 {
+    // inputs
+    public TMP_InputField loginEmail;
+    public TMP_InputField loginPassword;
     public TMP_InputField email;
+    public TMP_InputField catname;
+    public TMP_InputField username;
     public TMP_InputField password;
     public TMP_Text errorMessage;
+    private bool signingUp;
 
     public void Start()
     {
@@ -26,7 +32,7 @@ public class MyAuthScript : MonoBehaviour
             Debug.Log($"Current user is: {FirebaseAuth.DefaultInstance.CurrentUser.Email}");
 
             // if alr logged in, switch to game scene
-            SceneManager.LoadScene("CoolGame");
+            SceneManager.LoadScene("MainMenu");
         }
         else
         {
@@ -34,27 +40,52 @@ public class MyAuthScript : MonoBehaviour
         }
     }
 
+    public void clearError()
+    {
+        // Clear error msg
+        errorMessage.text = "";
+    }
+
     private bool CheckInputs()
     {
-         // Clear error msg
-        errorMessage.text = "";
+        clearError();
 
-        // check for empty inputs
-        if (email.text.Length == 0)
+        // changes which gets checked depending on whether user is signing up or logging in
+        var inputEmail = signingUp ? email : loginEmail;
+        var inputPassword = signingUp ? password : loginPassword;
+
+        if (inputEmail.text.Length == 0)
         {
-            errorMessage.text = "Please enter an email address";
+            errorMessage.text = "Please enter an email address.";
             return false;
         }
-
-        else if (password.text.Length == 0)
+        // check if valid email address
+        else if (!System.Text.RegularExpressions.Regex.IsMatch(
+            inputEmail.text.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+        {
+            errorMessage.text = "Invalid email address.";
+            return false;
+        }
+        else if (inputPassword.text.Length == 0)
         {
             errorMessage.text = "Please enter a password.";
             return false;
         }
-
-        else if (password.text.Length < 8)
+        else if (signingUp && inputPassword.text.Length < 8)
         {
             errorMessage.text = "Password must be at least 8 characters long.";
+            return false;
+        }
+
+        if (signingUp && username.text.Length == 0)
+        {
+            errorMessage.text = "Please enter a username.";
+            return false;
+        }
+
+        if (signingUp && catname.text.Length == 0)
+        {
+            errorMessage.text = "Please enter a cat name.";
             return false;
         }
 
@@ -63,6 +94,8 @@ public class MyAuthScript : MonoBehaviour
     
     public void SignUp()
     {
+        clearError();
+        signingUp = true;
         if (CheckInputs() == false) return;
 
         FirebaseAuth
@@ -114,7 +147,12 @@ public class MyAuthScript : MonoBehaviour
                 Debug.Log($"User created, new user ID is: {authResult.User.UserId}");
 
                  // creating the player profile in the database
-                var player = new Player("Bob", "Mage", transform.position);
+                var player = new Player
+                {
+                    user = username.text,
+                    cat = catname.text,
+                    locations = 0
+                };
                 var json = JsonUtility.ToJson(player);
 
                 FirebaseDatabase
@@ -129,88 +167,85 @@ public class MyAuthScript : MonoBehaviour
 
     public void LogIn()
     {
-       if (CheckInputs() == false) return;
-
-        FirebaseAuth
-        .DefaultInstance
-        .SignInWithEmailAndPasswordAsync(email.text, password.text)
-        .ContinueWithOnMainThread(task =>
+        signingUp = false;
+        clearError();
+        if (CheckInputs() == false)
         {
-             if (task.IsFaulted)
+            if (errorMessage.text == "Invalid email address.")
             {
-                // Handle the error
-                Debug.Log(task.Exception);
-                errorMessage.text = task.Exception.Message;
+                errorMessage.text = "Invalid email/password. Please try again.";
             }
-
-            else if (task.IsCanceled)
-            {
-                Debug.LogError("Login was cancelled");
-                errorMessage.text = "Login was cancelled";
-            }
-            else 
-            {
-                var authResult = task.Result;
-                Debug.Log($"User logged in, new user ID is: {authResult.User.UserId}");
-
-                // loading the player profile in the database
-                FirebaseDatabase
-                    .DefaultInstance
-                    .GetReference("players")
-                    .Child(authResult.User.UserId)
-                    .GetValueAsync().ContinueWithOnMainThread(task =>
-                    {
-                        if (task.IsFaulted)
-                        {
-
-                        }
-                        else 
-                        {
-                            var json = task.Result.GetRawJsonValue();
-                            var player = JsonUtility.FromJson<Player>(json);
-                            Debug.Log($"Player name is: {player.name}");
-                        }
-                    });
-            }
-        });
-    }
-
-    public void ForgotPassword()
-    {
-        errorMessage.text = "";
-        // check that user has entered an email
-        if(email.text.Length == 0)
-        {
-            errorMessage.text = "Please enter an email address";
             return;
         }
-        FirebaseAuth.DefaultInstance
-            .SendPasswordResetEmailAsync(email.text)
+
+            FirebaseAuth
+            .DefaultInstance
+            .SignInWithEmailAndPasswordAsync(loginEmail.text, loginPassword.text)
             .ContinueWithOnMainThread(task =>
             {
                 if (task.IsFaulted)
                 {
                     // Handle the error
-                    Debug.LogError(task.Exception);
-                    errorMessage.text = task.Exception.Message;
+                    Debug.Log(task.Exception);
+                    errorMessage.text = "Invalid email/password. Please try again.";
                 }
+
                 else if (task.IsCanceled)
                 {
-                    Debug.LogError("Forgot password was cancelled");
-                    errorMessage.text = "Forgot password was cancelled";
+                    Debug.LogError("Login was cancelled");
+                    errorMessage.text = "Login was cancelled";
                 }
-                else
+                else 
                 {
-                    // Successfully sent password reset email
-                    errorMessage.text = "Please check your email for steps to reset your password";
+                    var authResult = task.Result;
+                    Debug.Log($"User logged in, new user ID is: {authResult.User.UserId}");
+
+                    // loading the player profile in the database
+                    FirebaseDatabase
+                        .DefaultInstance
+                        .GetReference("players")
+                        .Child(authResult.User.UserId)
+                        .GetValueAsync().ContinueWithOnMainThread(task =>
+                        {
+                            if (task.IsFaulted)
+                            {
+
+                            }
+                            else 
+                            {
+                                var json = task.Result.GetRawJsonValue();
+                                var player = JsonUtility.FromJson<Player>(json);
+                                if (player != null)
+                                {
+                                    Debug.Log($"Player name is: {player.user}");
+                                }
+                            }
+                        });
                 }
-        });
+            });
     }
 
     public void SignOut()
     {
         FirebaseAuth.DefaultInstance.SignOut();
-        SceneManager.LoadScene("SampleScene");
+        SceneManager.LoadScene("LogInSignUp");
         Debug.Log("User signed out");
+        errorMessage.text = "User signed out";
+    }
+
+
+    // quick small script for audios 
+    public AudioSource PopSound;
+    public void PlayPop()
+    {
+        PopSound.Play();
+        PopSound.time = .05f;
+    }
+
+    public AudioSource Meow;
+    public void PlayMeow()
+    {
+        Meow.Play();
+        Meow.time = .1f;
     }
 }
