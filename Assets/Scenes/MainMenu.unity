@@ -2841,6 +2841,10 @@ MonoBehaviour:
   playerInfoText: {fileID: 1766842031}
   catnameText: {fileID: 747468779}
   locationsText: {fileID: 1348870151}
+  winScreen: {fileID: 1289692391}
+  NavBar: {fileID: 553561999}
+  MenuScreen: {fileID: 1414517692}
+  winScreenText: {fileID: 1097243658}
   PopSound: {fileID: 2021501754}
   Meow: {fileID: 1620050422}
 --- !u!1 &1866086239

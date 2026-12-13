@@ -1,4 +1,7 @@
 using TMPro;
+using Firebase.Auth;
+using Firebase.Database;
+using Firebase.Extensions;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider))]
@@ -21,16 +24,43 @@ public class LookAtCatChatTrigger : MonoBehaviour
     [SerializeField] private int locationsToGrowUp = 3;
 
     private bool isLookingAtCat;
+    private bool latestLocationWasNew = true;
 
     private void Awake()
     {
         EnsureTextReferences();
         ApplyGrowthState(locationsFound >= locationsToGrowUp);
+        LoadCatName();
 
         if (chatBubblePanel != null)
         {
             chatBubblePanel.SetActive(false);
         }
+    }
+
+    private void LoadCatName()
+    {
+        FirebaseUser currentUser = FirebaseAuth.DefaultInstance.CurrentUser;
+        if (currentUser == null)
+        {
+            return;
+        }
+
+        FirebaseDatabase.DefaultInstance
+            .GetReference("players")
+            .Child(currentUser.UserId)
+            .Child("cat")
+            .GetValueAsync()
+            .ContinueWithOnMainThread(task =>
+            {
+                if (task.IsFaulted || task.IsCanceled || !task.Result.Exists || task.Result.Value == null)
+                {
+                    Debug.LogWarning("Could not load the cat name from the player database.", this);
+                    return;
+                }
+
+                catName = task.Result.Value.ToString();
+            });
     }
 
     private void OnEnable()
@@ -103,10 +133,9 @@ public class LookAtCatChatTrigger : MonoBehaviour
     {
         locationsFound = Mathf.Clamp(foundCount, 0, totalCount);
         totalLocations = Mathf.Max(1, totalCount);
+        latestLocationWasNew = isNewLocation;
 
         ApplyGrowthState(locationsFound >= locationsToGrowUp);
-        EnsureTextReferences();
-        RefreshBubbleText(isNewLocation);
     }
 
     private void Update()
@@ -150,7 +179,7 @@ public class LookAtCatChatTrigger : MonoBehaviour
         if (visible)
         {
             EnsureTextReferences();
-            RefreshBubbleText(true);
+            RefreshBubbleText(latestLocationWasNew);
         }
     }
 

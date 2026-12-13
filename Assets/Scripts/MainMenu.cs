@@ -14,8 +14,21 @@ public class MainMenu : MonoBehaviour
     public TMP_Text catnameText;
     public TMP_Text locationsText;
 
+    // win screen
+    public GameObject winScreen;
+    public GameObject NavBar;
+    public GameObject MenuScreen;
+    public TMP_Text winScreenText;
+
     private void Start()
     {
+        var user = FirebaseAuth.DefaultInstance.CurrentUser;
+        if (user == null)
+        {
+            Debug.LogError("Cannot load player information: no user is signed in.");
+            return;
+        }
+
         FirebaseDatabase.DefaultInstance
             .GetReference("players")
             .Child(FirebaseAuth.DefaultInstance.CurrentUser.UserId)
@@ -36,6 +49,29 @@ public class MainMenu : MonoBehaviour
                 playerInfoText.text = $"Name: {player.user}\nCat Name: {player.cat}\nLocations: {player.locations}/5";
                 catnameText.text = $"{player.cat}";
                 locationsText.text = $"{player.locations}/5 Locations found";
+
+                if (player.locations >= 5)
+                {
+                    ShowWinScreen();
+                }
+            });
+    }
+
+    public void ShowWinScreen()
+    {
+        winScreen.SetActive(true);
+        NavBar.SetActive(false);
+        MenuScreen.SetActive(false);
+
+        FirebaseDatabase.DefaultInstance
+            .GetReference("players")
+            .Child(FirebaseAuth.DefaultInstance.CurrentUser.UserId)
+            .GetValueAsync()
+            .ContinueWithOnMainThread(task =>
+            {
+                var json = task.Result.GetRawJsonValue();
+                var player = JsonUtility.FromJson<Player>(json);
+        winScreenText.text = $"5/5 Locations Found!\n{player.cat} is all grown up. Thank you for playing. ^w^";
             });
     }
 

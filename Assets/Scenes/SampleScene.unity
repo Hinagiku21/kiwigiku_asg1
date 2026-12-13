@@ -212,6 +212,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2512387470528047719, guid: 48cb3fb68c91eb94999fd99957eb0cae, type: 3}
       insertIndex: -1
       addedObject: {fileID: 331264288}
+    - targetCorrespondingSourceObject: {fileID: 2512387470528047719, guid: 48cb3fb68c91eb94999fd99957eb0cae, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 331264290}
   m_SourcePrefab: {fileID: 100100000, guid: 48cb3fb68c91eb94999fd99957eb0cae, type: 3}
 --- !u!114 &331264286 stripped
 MonoBehaviour:
@@ -244,6 +247,7 @@ MonoBehaviour:
   trackedImageManager: {fileID: 331264289}
   placeablePrefabs:
   - {fileID: 301687813233346411, guid: 3071e24929c7e624bafbcb9e2b0f3919, type: 3}
+  completionChecker: {fileID: 0}
   locationNames:
   - Location 1
   - Location 2
@@ -268,6 +272,18 @@ MonoBehaviour:
   m_SerializedLibrary: {fileID: 11400000, guid: d6955f419871d754892e3e95073cf6b5, type: 2}
   m_MaxNumberOfMovingImages: 5
   m_TrackedImagePrefab: {fileID: 0}
+--- !u!114 &331264290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 331264287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78368079ce0bc044d871733abb3f6b03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CompletionChecker
 --- !u!1 &436358032
 GameObject:
   m_ObjectHideFlags: 0
