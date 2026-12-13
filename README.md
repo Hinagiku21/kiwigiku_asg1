@@ -9,6 +9,26 @@
 ## How to use/run application
 Our application, "Pawspot", is a simple and cozy Augmented Reality virtual pet exploration game, where players can scan real world locations to discover new spots and raise a kitten. Watch them grow as they discover more locations. Players can visit the main menu to check on their discovered locations, track their cat's growth rate, and also spend time with their cat. When they visit a new location, they can use the camera to scan our location sticker, and your cat will come out of the sticker, telling you that you unlocked a new location! After discovering some locations, the cat will grow up.
 
+## Locations to Scan
+<img width="500" height="500" alt="Location 5" src="https://github.com/user-attachments/assets/ab3903e5-9bcc-4130-a7e9-502b37c0ae19" />
+
+
+
+<img width="500" height="500" alt="Location 4" src="https://github.com/user-attachments/assets/b3929053-64d4-4a7c-a57e-a7f4c1ba3e8e" />
+
+
+
+<img width="500" height="500" alt="Location 3" src="https://github.com/user-attachments/assets/c37d0153-ef29-404a-bbd5-b230983e4882" />
+
+
+
+<img width="500" height="500" alt="Location 2" src="https://github.com/user-attachments/assets/125fe767-3c40-4e1e-98b8-8af9385baae4" />
+
+
+
+<img width="500" height="500" alt="Location 1" src="https://github.com/user-attachments/assets/73ff2f3d-a683-4c86-9b83-1d2514a65173" />
+
+
 ## Platforms/Hardware required to run Pawspot
 An Android device, with camera permissions enabled.
 
