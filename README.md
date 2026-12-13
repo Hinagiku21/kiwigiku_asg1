@@ -7,10 +7,10 @@
 <img width="595" height="842" alt="Poster" src="https://github.com/user-attachments/assets/4e179a90-9c19-4074-8c2a-3402b11b5afa" />
 
 ## How to use/run application
-Our application, "Pawspot", is a simple and cozy augmented-reality virtual pet exploration game, where players can scan real-world locations to discover new spots and raise a kitten, watching them grow as they discover more locations. Players can visit the main menu to check on their discovered locations, track their cat's growth rate, and also spend time with their cat. When they visit a new location, they can use the camera to scan our sticker, and your cat will come out of the sticker, telling you that you unlocked a new location! After discovering some locations, the cat will grow up.
+Our application, "Pawspot", is a simple and cozy Augmented Reality virtual pet exploration game, where players can scan real world locations to discover new spots and raise a kitten. Watch them grow as they discover more locations. Players can visit the main menu to check on their discovered locations, track their cat's growth rate, and also spend time with their cat. When they visit a new location, they can use the camera to scan our location sticker, and your cat will come out of the sticker, telling you that you unlocked a new location! After discovering some locations, the cat will grow up.
 
 ## Platforms/Hardware required to run Pawspot
-An IOS android device, with camera permissions enabled.
+An Android device, with camera permissions enabled.
 
 ## Limitations/Bugs
 1. You are only able to scan up to 5 locations
@@ -20,10 +20,12 @@ An IOS android device, with camera permissions enabled.
 5. Cats are jittering
 
 
-
-
 ## Credits
 Pop Sound Effect by <a href="https://pixabay.com/users/universfield-28281460/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=352701">Universfield</a> from <a href="https://pixabay.com/sound-effects//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=352701">Pixabay</a>
+
+Meow Sound Effect by <a href="https://pixabay.com/users/sound_garage-47313534/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=306184">SOUND_GARAGE</a> from <a href="https://pixabay.com/sound-effects//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=306184">Pixabay</a>
+
+Background Sound Effect by <a href="https://pixabay.com/users/ncone-34430863/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=192098">Sean Mendoza</a> from <a href="https://pixabay.com/sound-effects//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=192098">Pixabay</a>
 
 Meowscles on [Sketchfab](https://sketchfab.com/3d-models/meowscles-abfdef338a304e129de00e36181c3083
 )
@@ -34,3 +36,4 @@ Kit (No Mech) on [Sketchfab](https://sketchfab.com/3d-models/fortnite-kit-no-mec
 App background, icon, and poster elements taken from Canva. Done in Figma.
 
 Fonts: [Sen](https://fonts.google.com/specimen/Sen?preview.script=Latn), [Schoolbell](https://fonts.google.com/specimen/Schoolbell?preview.script=Latn)
+
