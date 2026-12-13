@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using Firebase.Auth;
+using Firebase.Database;
+using Firebase.Extensions;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
@@ -19,6 +22,7 @@ public class ImageTracker : MonoBehaviour
 
     private readonly Dictionary<string, GameObject> spawnedPrefabs = new Dictionary<string, GameObject>();
     private readonly Dictionary<GameObject, GameObject> spawnedObjects = new Dictionary<GameObject, GameObject>();
+    private readonly HashSet<string> processingLocations = new HashSet<string>();
 
     private void Start()
     {
@@ -136,6 +140,93 @@ public class ImageTracker : MonoBehaviour
             {
                 instance.SetActive(true);
             }
+
+            SyncLocationWithFirebase(imageName, instance);
+        }
+    }
+
+    private void SyncLocationWithFirebase(string imageName, GameObject instance)
+    {
+        if (processingLocations.Contains(imageName))
+        {
+            return;
+        }
+
+        FirebaseUser currentUser = FirebaseAuth.DefaultInstance.CurrentUser;
+        if (currentUser == null)
+        {
+            return;
+        }
+
+        processingLocations.Add(imageName);
+        DatabaseReference playerRef = FirebaseDatabase.DefaultInstance
+            .GetReference("players")
+            .Child(currentUser.UserId);
+
+        playerRef.Child("visitedLocations").Child(imageName).GetValueAsync()
+            .ContinueWithOnMainThread(visitTask =>
+            {
+                if (visitTask.IsFaulted || visitTask.IsCanceled)
+                {
+                    processingLocations.Remove(imageName);
+                    return;
+                }
+
+                bool alreadyVisited = visitTask.Result.Exists && visitTask.Result.Value != null;
+                bool isNewLocation = !alreadyVisited;
+
+                if (!alreadyVisited)
+                {
+                    playerRef.Child("visitedLocations").Child(imageName).SetValueAsync(true);
+                    playerRef.Child("locations").RunTransaction(mutableData =>
+                    {
+                        long currentCount = 0;
+                        if (mutableData.Value != null && long.TryParse(mutableData.Value.ToString(), out long parsed))
+                        {
+                            currentCount = parsed;
+                        }
+                        mutableData.Value = Mathf.Min((int)currentCount + 1, locationNames.Length);
+                        return TransactionResult.Success(mutableData);
+                    }).ContinueWithOnMainThread(txTask =>
+                    {
+                        processingLocations.Remove(imageName);
+                        int updatedCount = 0;
+                        if (txTask.IsCompletedSuccessfully && txTask.Result.Value != null &&
+                            int.TryParse(txTask.Result.Value.ToString(), out int newCount))
+                        {
+                            updatedCount = newCount;
+                        }
+                        PushProgressToTrigger(instance, updatedCount, true);
+                    });
+                }
+                else
+                {
+                    playerRef.Child("locations").GetValueAsync().ContinueWithOnMainThread(countTask =>
+                    {
+                        processingLocations.Remove(imageName);
+                        int currentCount = 0;
+                        if (countTask.IsCompletedSuccessfully && countTask.Result.Value != null &&
+                            int.TryParse(countTask.Result.Value.ToString(), out int parsedCount))
+                        {
+                            currentCount = parsedCount;
+                        }
+                        PushProgressToTrigger(instance, currentCount, false);
+                    });
+                }
+            });
+    }
+
+    private void PushProgressToTrigger(GameObject instance, int foundCount, bool isNewLocation)
+    {
+        if (instance == null)
+        {
+            return;
+        }
+
+        LookAtCatChatTrigger trigger = instance.GetComponentInChildren<LookAtCatChatTrigger>(true);
+        if (trigger != null)
+        {
+            trigger.SetLocationProgress(foundCount, locationNames.Length, isNewLocation);
         }
     }
 }
