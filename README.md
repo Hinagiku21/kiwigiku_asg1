@@ -17,6 +17,8 @@ An IOS android device, with camera permissions enabled.
 2. There is only 1 cat design
 3. You cannot interact with the cat
 4. The AR cat is idle
+5. Multiple cats may appear at times
+
 
 
 ## Credits
