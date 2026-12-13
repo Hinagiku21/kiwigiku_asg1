@@ -1,4 +1,5 @@
 fileFormatVersion: 2
+<<<<<<< Updated upstream
 guid: 1db1b4ba9e22411981feaaef07f5e69d
 labels:
 - gvh
@@ -79,3 +80,6 @@ PluginImporter:
   userData:
   assetBundleName:
   assetBundleVariant:
+=======
+guid: 1db1b4ba9e22411981feaaef07f5e69d
+>>>>>>> Stashed changes

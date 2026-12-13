@@ -1,4 +1,5 @@
 fileFormatVersion: 2
+<<<<<<< Updated upstream
 guid: 9dcb6be4e9822ef449619c8ddfd24c5f
 folderAsset: yes
 DefaultImporter:
@@ -6,3 +7,6 @@ DefaultImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
+=======
+guid: 9dcb6be4e9822ef449619c8ddfd24c5f
+>>>>>>> Stashed changes
