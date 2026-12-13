@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "270468678846",
+    "firebase_url": "https://pawspot-kiwigiku-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "pawspot-kiwigiku",
+    "storage_bucket": "pawspot-kiwigiku.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:270468678846:android:0d80279d9116c399a14aef",
+        "android_client_info": {
+          "package_name": "com.kiwigiku.pawspot"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWbFjmS8HC6LZCBWekN_3RUcIk0MRNBkQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
